@@ -3,16 +3,15 @@ const cfg=window.FIREBASE_CONFIG;
 if(!cfg||!cfg.apiKey||!cfg.projectId)return;
 const V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
 const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-const btn=document.getElementById('acc');
 let user=null,db=null,auth=null,timer=null,busy=false;
+const TW=window.TW={ready:false,failed:false,status:'',last:0,
+  get user(){return user},
+  open(){openM()},
+  sync(){pull()},
+  async out(){const anon=user&&user.isAnonymous;if(confirm(anon?'إذا خرجت من حساب الضيف لن تقدر ترجع لتقدمه المحفوظ في السحابة. تقدمك على هذا الجهاز يبقى. تكمل؟':'تسجيل الخروج؟ تقدمك محفوظ في حسابك وعلى جهازك.'))await signOut()}
+};
 
-function ui(msg){
-  btn.hidden=false;
-  btn.classList.toggle('on',!!user);
-  if(!user){btn.textContent='☁️';btn.title='سجّل دخول لحفظ تقدمك';return}
-  btn.textContent=msg||(user.isAnonymous?'👤':'☁️');
-  btn.title=user.isAnonymous?'حساب ضيف — اضغط لربطه بحساب':((user.displayName||user.email||'')+' — اضغط للخيارات');
-}
+function ui(msg){TW.status=msg||'';try{if(location.hash==='#me'&&window.Me)window.Me()}catch(e){}}
 
 function merge(c){
   if(!c||typeof c!=='object')return false;
@@ -27,12 +26,12 @@ function merge(c){
 
 async function push(){
   if(!user||!db)return;
-  try{await db.collection('users').doc(user.uid).set({st:JSON.stringify(ST),t:Date.now()});ui()}
-  catch(e){ui('⚠️ تعذّر الحفظ')}
+  try{await db.collection('users').doc(user.uid).set({st:JSON.stringify(ST),t:Date.now()});TW.last=Date.now();ui()}
+  catch(e){ui('⚠️ تعذّر الحفظ، تأكد من الإنترنت')}
 }
 
 async function pull(){
-  if(busy||!user)return;busy=true;ui('⏳');
+  if(busy||!user)return;busy=true;ui('⏳ جارٍ المزامنة...');
   try{
     const d=await db.collection('users').doc(user.uid).get();
     if(d.exists){
@@ -40,7 +39,7 @@ async function pull(){
       if(merge(c)){try{localStorage.setItem('tafawaq',JSON.stringify(ST))}catch(e){}try{theme();R()}catch(e){}}
     }
     await push();
-  }catch(e){ui('⚠️ تعذّرت المزامنة')}
+  }catch(e){ui('⚠️ تعذّرت المزامنة، تأكد من الإنترنت')}
   busy=false;
 }
 
@@ -133,11 +132,6 @@ function openM(){
 
 async function signOut(){clearTimeout(timer);await push();await auth.signOut()}
 
-btn.onclick=async()=>{
-  if(!user||user.isAnonymous){openM();return}
-  if(confirm('تسجيل الخروج؟ تقدمك محفوظ في حسابك وعلى جهازك.'))await signOut();
-};
-
 (async()=>{
   try{
     await load(B+'firebase-app-compat.js');
@@ -145,8 +139,7 @@ btn.onclick=async()=>{
     await load(B+'firebase-firestore-compat.js');
     firebase.initializeApp(cfg);
     auth=firebase.auth();db=firebase.firestore();
-    ui();
-    auth.onAuthStateChanged(u=>{user=u;ui();if(u)pull()});
-  }catch(e){/* بدون إنترنت: الموقع يكمل محليًا */}
+    auth.onAuthStateChanged(u=>{user=u;TW.ready=true;ui();if(u)pull()});
+  }catch(e){TW.failed=true;ui()}
 })();
 })();

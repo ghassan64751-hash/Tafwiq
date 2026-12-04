@@ -211,7 +211,15 @@ body.focus{padding-bottom:96px}
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <style>
-#acc.on{border-color:var(--pri);border-width:2px}
+.me{display:grid;gap:14px}
+.me .card{padding:18px}
+.me h2{font-size:20px;margin-bottom:8px}
+.me p{margin:6px 0}
+.me-row{display:flex;gap:12px;align-items:center}
+.av{width:56px;height:56px;flex:0 0 56px;border-radius:50%;background:var(--pri);color:#2a1200;display:grid;place-items:center;font-size:26px;font-weight:700}
+.me-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.me .mut{color:var(--mut);font-size:15px}
+.me .em{word-break:break-all;direction:ltr;text-align:right}
 </style>
 </head>
 <body>
@@ -360,7 +368,7 @@ function R(){
  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v));
  $('#stars').textContent='⭐ '+AR(ST.stars);
  $('#gs').innerHTML=Object.entries(GR).map(([g,n])=>`<button class="${g===ST.g?'on':''}" onclick="setG('${g}')">${n}</button>`).join('');
- ({home:H,practice:Pr,exam:Ex,skills:Sk,tips:Tp}[v]||H)();
+ ({home:H,practice:Pr,exam:Ex,skills:Sk,tips:Tp,me:()=>(window.Me||H)()}[v]||H)();
 }
 function setG(g){ST.g=g;save();if(!ALL.some(q=>q.g===g&&q.s===P.s))P.s='r';P.on=false;if(!E.on)E.res=false;R()}
 function H(){
@@ -512,8 +520,8 @@ function endP(){const idx=P.list.map((q,i)=>i).filter(i=>(P.ans||[])[i]!==undefi
 function Qv(){P.ans=P.ans||[];const q=P.list[P.i],n=P.list.length,last=P.i===n-1,w=Math.round((P.i+1)/n*100);$('#app').innerHTML=`<div class='qh'><button class='ghost2' onclick='endP()'>إنهاء الآن</button><div class='pb'><i style='width:${w}%'></i></div><span class='cnt'>${AR(P.ans.filter(x=>x!==undefined).length)}/${AR(n)}</span></div><div class='qm'><div class='tags'><span>${q.k}</span><span>${LV[q.lv]}</span><span>${AR(P.i+1)} من ${AR(n)}</span></div>${q.p?`<aside class='pas'><p><b>اقرأ النص</b></p><p>${q.p}</p></aside>`:''}<h2 class='qt'>${num(q.q)}</h2><div class='og'>${opts(q,P.ans[P.i],false)}</div></div><div class='ebar'><button class='sec2' ${P.i?'':'disabled'} onclick='P.i--;Pr()'>السابق</button><button class='cta' onclick='${last?'endP()':'P.i++;Pr()'}'>${last?'إنهاء وعرض النتيجة':'التالي'}</button></div>`;window.scrollTo(0,0)}
 function Done(){const L=P.res||[],n=L.length,c=L.filter(r=>r.a===r.q.a).length,p=n?Math.round(c/n*100):0,tot=P.list.length;$('#app').innerHTML=`<div class='done'><div class='ring' style='--p:${p}'><b>${AR(p)}٪</b></div><h2>${AR(c)} صح من ${AR(n)}</h2>${n<tot?`<p class='mut'>أنهيت الجولة بعد ${AR(n)} من ${AR(tot)} سؤال.</p>`:''}</div><h2 class='sec'>راجع إجاباتك</h2>${L.map(r=>{const ok=r.a===r.q.a;return `<details class='rv ${ok?'c':'w'}'><summary>${ok?'✓':'✗'} ${num(r.q.q)}</summary>${ok?'':`<p>إجابتك: ${num(r.q.o[r.a])}</p>`}<p><b>الصحيح:</b> ${num(r.q.o[r.q.a])}</p><p class=mut>${num(r.q.e)}</p></details>`}).join('')}${c<n?`<button class='cta' onclick='go(P.res.filter(r=>r.a!==r.q.a).map(r=>r.q))'>تدرّب على أخطائي</button>`:''}<button class='ghost' onclick='P.on=false;Pr()'>جولة جديدة</button>`}
 const _Pr=Pr;Pr=function(){if(!P.on)_Pr();else if(P.i>=P.list.length)Done();else Qv();upd()};
-document.body.insertAdjacentHTML('afterbegin',"<header id='hd'><div class='lg'><span class='mk'>ت</span>تفوّق</div><div class='hr'><span class='st' id='st'></span><button class='th' id='acc' hidden></button><button class='th' id='inst' style='display:none'>📲</button><div class='gw'><button class='gp' id='gp' onclick=\"$('#gmn').classList.toggle('on')\"></button><div class='gmn' id='gmn'></div></div></div></header>");
-document.body.insertAdjacentHTML('beforeend',"<nav id='dock'><a href='#home'><svg viewBox='0 0 24 24'><path d='M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'/></svg><span>الرئيسية</span></a><a href='#practice'><svg viewBox='0 0 24 24'><path d='M4 20l1-4L17 4l3 3L8 19z'/></svg><span>تدريب</span></a><a href='#exam'><svg viewBox='0 0 24 24'><circle cx='12' cy='13' r='8'/><path d='M12 9v4l3 2M9 2h6'/></svg><span>اختبار</span></a><a href='#skills'><svg viewBox='0 0 24 24'><path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/></svg><span>مهاراتي</span></a><a href='#tips'><svg viewBox='0 0 24 24'><path d='M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10z'/></svg><span>نصائح</span></a></nav>");
+document.body.insertAdjacentHTML('afterbegin',"<header id='hd'><div class='lg'><span class='mk'>ت</span>تفوّق</div><div class='hr'><span class='st' id='st'></span><div class='gw'><button class='gp' id='gp' onclick=\"$('#gmn').classList.toggle('on')\"></button><div class='gmn' id='gmn'></div></div></div></header>");
+document.body.insertAdjacentHTML('beforeend',"<nav id='dock'><a href='#home'><svg viewBox='0 0 24 24'><path d='M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'/></svg><span>الرئيسية</span></a><a href='#practice'><svg viewBox='0 0 24 24'><path d='M4 20l1-4L17 4l3 3L8 19z'/></svg><span>تدريب</span></a><a href='#exam'><svg viewBox='0 0 24 24'><circle cx='12' cy='13' r='8'/><path d='M12 9v4l3 2M9 2h6'/></svg><span>اختبار</span></a><a href='#skills'><svg viewBox='0 0 24 24'><path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/></svg><span>مهاراتي</span></a><a href='#tips'><svg viewBox='0 0 24 24'><path d='M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10z'/></svg><span>نصائح</span></a><a href='#me'><svg viewBox='0 0 24 24'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 4-6 8-6s8 2 8 6'/></svg><span>ملفي</span></a></nav>");
 const _R=R;R=function(){_R();upd()};
 addEventListener('hashchange',R);R();
 </script>
@@ -660,9 +668,34 @@ theme();R();
 <script src="cloud.js"></script>
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
-let _dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();_dp=e;document.getElementById('inst').style.display='inline-block'});
-document.getElementById('inst').onclick=async()=>{if(!_dp)return;_dp.prompt();await _dp.userChoice;_dp=null;document.getElementById('inst').style.display='none'};
-addEventListener('appinstalled',()=>{document.getElementById('inst').style.display='none'});
+window._dp=null;
+const _esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function _me(){if((location.hash||'')==='#me')R()}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._dp=e;_me()});
+addEventListener('appinstalled',()=>{window._dp=null;_me()});
+async function twInstall(){const d=window._dp;if(!d)return;d.prompt();try{await d.userChoice}catch(e){}window._dp=null;_me()}
+window.Me=function Me(){
+ const T=window.TW,u=T&&T.user;let acct;
+ if(!T){acct="<h2>☁️ حسابي</h2><p class='mut'>الحفظ السحابي غير مفعّل حاليًا، وتقدمك محفوظ على هذا الجهاز فقط.</p>"}
+ else if(!T.ready){acct="<h2>☁️ حسابي</h2><p class='mut'>"+(T.failed?"تعذّر الاتصال بالخدمة. تأكد من الإنترنت ثم أعد فتح الصفحة.":"⏳ جارٍ التحميل...")+"</p>"}
+ else if(!u){acct="<h2>☁️ حسابي</h2><p>سجّل دخولك لحفظ تقدمك ومتابعته من أي جهاز.</p><div class='me-btns'><button class='btn' onclick='TW.open()'>تسجيل الدخول / إنشاء حساب</button></div>"}
+ else if(u.isAnonymous){acct="<div class='me-row'><div class='av'>👤</div><div><h2 style='margin:0'>حساب ضيف</h2><div class='mut'>"+_esc(T.status||'تقدمك محفوظ مؤقتًا')+"</div></div></div><p>اربط حسابك حتى لا يضيع تقدمك لو مسحت بيانات المتصفح.</p><div class='me-btns'><button class='btn' onclick='TW.open()'>ربط حسابي</button><button class='ghost2' onclick='TW.out()'>خروج</button></div>"}
+ else{
+  const nm=u.displayName||(u.email||'').split('@')[0]||'مستخدم';
+  const when=T.last?' · آخر حفظ '+new Date(T.last).toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'}):'';
+  acct="<div class='me-row'><div class='av'>"+_esc(nm.trim().charAt(0).toUpperCase()||'👤')+"</div><div style='min-width:0'><h2 style='margin:0'>"+_esc(nm)+"</h2><div class='mut em'>"+_esc(u.email||'')+"</div></div></div><p class='mut'>"+_esc(T.status||('✅ تقدمك محفوظ ومتزامن'+when))+"</p><div class='me-btns'><button class='ghost2' onclick='TW.sync()'>🔄 مزامنة الآن</button><button class='ghost2' onclick='TW.out()'>تسجيل الخروج</button></div>";
+ }
+ const a=acc(),stat="<div class='bdg'><div><b>"+AR(ST.stars)+"</b>نجمة</div><div><b>"+(a==null?'—':AR(a)+'٪')+"</b>الدقة</div></div>";
+ const std=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ let inst;
+ if(std)inst="<p class='mut'>✅ التطبيق مثبّت على جهازك.</p>";
+ else if(window._dp)inst="<p class='mut'>افتح تفوّق من الشاشة الرئيسية بسرعة، ويشتغل حتى بدون إنترنت.</p><div class='me-btns'><button class='btn' onclick='twInstall()'>📲 ثبّت التطبيق</button></div>";
+ else if(ios)inst="<p class='mut'>من Safari اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p>";
+ else inst="<p class='mut'>من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p>";
+ $('#app').innerHTML="<h1 class='h1'>ملفي الشخصي</h1><div class='me'><section class='card'>"+acct+"</section><section class='card'><h2>📊 إحصائياتي</h2>"+stat+"</section><section class='card'><h2>📲 تثبيت التطبيق</h2>"+inst+"</section></div>";
+};
+_me();
 </script>
 </body>
 </html>
