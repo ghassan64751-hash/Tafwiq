@@ -221,6 +221,7 @@ body.focus{padding-bottom:96px}
 .me .mut{color:var(--mut);font-size:15px}
 .me .em{word-break:break-all;direction:ltr;text-align:right}
 </style>
+<style>#gmn{display:none!important}#gp{cursor:default}</style>
 </head>
 <body>
 <header class="top"><div class="top-in">
@@ -231,7 +232,7 @@ body.focus{padding-bottom:96px}
 <a href='#home'><svg viewBox='0 0 24 24'><path d='M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'/></svg>الرئيسية</a><a href='#practice'><svg viewBox='0 0 24 24'><path d='M4 20l1-4L17 4l3 3L8 19z'/></svg>تدريب</a><a href='#exam'><svg viewBox='0 0 24 24'><circle cx='12' cy='13' r='8'/><path d='M12 9v4l3 2M9 2h6'/></svg>اختبار</a><a href='#skills'><svg viewBox='0 0 24 24'><path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/></svg>مهاراتي</a><a href='#tips'><svg viewBox='0 0 24 24'><path d='M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10z'/></svg>نصائح</a>
 </nav>
 <script>
-const GR={'3':'٣ ابتدائي','6':'٦ ابتدائي','9':'٣ متوسط'};
+const GR={'6':'٦ ابتدائي'};
 const SB={r:['القراءة','📖'],m:['الرياضيات','🔢'],s:['العلوم','🔬']};
 const LV={1:'أفهم وأتذكر',2:'أحلل وأستنتج',3:'أفكر وأقيّم',4:'أبدع وأبتكر'};
 const RAW=`3|m|الجمع والطرح|1|ناتج 345 + 278 = ؟|613;623;633;523|1|345 + 278 = 623
@@ -272,8 +273,9 @@ const RAW=`3|m|الجمع والطرح|1|ناتج 345 + 278 = ؟|613;623;633;523
 const PS={n1:'النحلة حشرة نشيطة تعيش في خلية مع آلاف من أخواتها. تجمع الرحيق من الأزهار وتحوّله إلى عسل. وهي في أثناء تنقلها بين الأزهار تنقل حبوب اللقاح، فتساعد النباتات على الإثمار.'};
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const $=s=>document.querySelector(s);
-let ST={g:'3',stars:0,sk:{}};
+let ST={g:'6',stars:0,sk:{}};
 try{ST=Object.assign(ST,JSON.parse(localStorage.getItem('tafawaq')||'{}'))}catch(e){}
+if(ST.g!=='6')ST.g='6';
 const save=()=>{try{localStorage.setItem('tafawaq',JSON.stringify(ST))}catch(e){}try{window.onSave&&window.onSave()}catch(e){}};
 const ALL=RAW.split('\n').map(l=>{const p=l.split('|');return{g:p[0],s:p[1],k:p[2],lv:+p[3],q:p[4],o:p[5].split(';'),a:+p[6],e:p[7],p:PS[p[8]]}});
 const QS=()=>ALL.filter(q=>q.g===ST.g);
@@ -497,7 +499,7 @@ function lvl(l){go(QS().filter(q=>q.lv===l))}
 function pickSub(id){P.s=id;P.d='';P.l=0;P.on=false;location.hash='#practice';R()}
 function pg(g){setG(g);$('#gmn').classList.remove('on')}
 function fx(){document.body.classList.toggle('focus',location.hash==='#practice'&&P.on&&P.i<P.list.length)}
-function upd(){const h=(location.hash||'#home').slice(1);$('#st').textContent='⭐ '+AR(ST.stars);$('#gp').textContent='صف '+GR[ST.g]+' ▾';$('#gmn').innerHTML=Object.entries(GR).map(([g,n])=>`<button class='${g===ST.g?'on':''}' onclick='pg("${g}")'>${n}</button>`).join('');document.querySelectorAll('#dock a').forEach(a=>a.classList.toggle('on',a.hash==='#'+h));fx()}
+function upd(){const h=(location.hash||'#home').slice(1);$('#st').textContent='⭐ '+AR(ST.stars);$('#gp').textContent='صف '+GR[ST.g];$('#gmn').innerHTML=Object.entries(GR).map(([g,n])=>`<button class='${g===ST.g?'on':''}' onclick='pg("${g}")'>${n}</button>`).join('');document.querySelectorAll('#dock a').forEach(a=>a.classList.toggle('on',a.hash==='#'+h));fx()}
 function H(){const a=acc(),subs=Object.entries(SB).filter(([id])=>QS().some(q=>q.s===id));$('#app').innerHTML=`<section class='hero3'><div class='ring3' style='--p:${a||0}'><b>${AR(a||0)}٪</b></div><div><h1>أهلًا بك في رحلة التفوق</h1><p>${a===null?'ابدأ أول جولة وشوف مستواك.':'هذه دقة إجاباتك حتى الآن.'}</p><button class='cta' onclick='quick()'>ابدأ جولة سريعة</button></div></section><h2 class='sec'>المواد</h2><div class='subs'>${subs.map(([id,[n,i]])=>`<button class='sub s-${id}' onclick='pickSub("${id}")'><span>${i}</span><div><b>${n}</b><small>${AR(QS().filter(q=>q.s===id).length)} سؤال</small></div></button>`).join('')}</div><h2 class='sec'>مسار المستويات</h2><ol class='path'>${Object.entries(LV).map(([l,n])=>`<li><button onclick='lvl(${l})'><i>${AR(l)}</i><div><b>${n}</b><small>${AR(QS().filter(q=>q.lv==l).length)} سؤال</small></div></button></li>`).join('')}</ol>`}
 function Qv(){const q=P.list[P.i],rev=P.pick!==null,n=P.list.length,ok=P.pick===q.a,w=Math.round((P.i+(rev?1:0))/n*100);$('#app').innerHTML=`<div class='qh'><button class='x' aria-label='إنهاء التدريب' onclick='P.on=false;Pr()'>✕</button><div class='pb'><i style='width:${w}%'></i></div></div><div class='qm ${rev?'rv':''}'><div class='tags'><span>${q.k}</span><span>${LV[q.lv]}</span><span>${AR(P.i+1)} من ${AR(n)}</span></div>${q.p?`<aside class='pas'><p><b>اقرأ النص</b></p><p>${q.p}</p></aside>`:''}<h2 class='qt'>${num(q.q)}</h2><div class='og'>${opts(q,P.pick,rev)}</div></div>${rev?`<div class='sheet ${ok?'good':'miss'}'><div><b>${ok?'أحسنت!':'الصحيح: '+num(q.o[q.a])}</b><p>${num(q.e)}</p><button class='cta' onclick='P.i++;P.pick=null;Pr()'>${P.i+1<n?'السؤال التالي':'شوف نتيجتك'}</button></div></div>`:''}`;window.scrollTo(0,0)}
 function fx(){const h=location.hash;document.body.classList.toggle('focus',(h==='#practice'&&P.on&&P.i<P.list.length)||(h==='#exam'&&E.on))}
@@ -506,7 +508,16 @@ function Ex(){if(E.res)return ExRes();if(!E.on){const n=Math.min(96,QS().length)
 const q=E.list[E.i],last=E.i===E.list.length-1;$('#app').innerHTML=`<div class='eh'><span class='timer' id='tm'></span><button class='ghost2' onclick='submitE()'>تسليم</button></div><details class='nv'><summary>خريطة الأسئلة: ${AR(E.ans.filter(x=>x!==undefined).length)} من ${AR(E.list.length)}</summary><div class='dots'>${E.list.map((_,i)=>`<button class='dt ${E.ans[i]!==undefined?'a':''} ${i===E.i?'c':''}' onclick='E.i=${i};Ex()'>${AR(i+1)}</button>`).join('')}</div></details><div class='qm'>${q.p?`<aside class='pas'><p><b>اقرأ النص</b></p><p>${q.p}</p></aside>`:''}<h2 class='qt'>${num(q.q)}</h2><div class='og'>${opts(q,E.ans[E.i],false)}</div></div><div class='ebar'><button class='sec2' ${E.i?'':'disabled'} onclick='E.i--;Ex()'>السابق</button><button class='cta' onclick='${last?'submitE()':'E.i++;Ex()'}'>${last?'تسليم':'التالي'}</button></div>`;tick();fx()}
 function ExRes(){const by={};let c=0;E.list.forEach((q,i)=>{const ok=E.ans[i]===q.a;if(ok)c++;const b=by[q.s]=by[q.s]||{c:0,t:0};b.t++;if(ok)b.c++});const n=E.list.length,p=Math.round(c/n*100),wr=E.list.filter((q,i)=>E.ans[i]!==q.a);$('#app').innerHTML=`<div class='done'><div class='ring' style='--p:${p}'><b>${AR(p)}٪</b></div><h2>${AR(c)} من ${AR(n)}</h2></div><div class='mrow'>${Object.entries(by).map(([s,b])=>{const x=Math.round(b.c/b.t*100);return `<div class='ms'><span>${SB[s][1]} ${SB[s][0]}</span><div class='pb'><i class=${x>=70?'g':x>=40?'o':'r'} style='width:${x}%'></i></div><b>${AR(x)}٪</b></div>`}).join('')}</div>${wr.length?`<h2 class='sec'>راجع أخطاءك</h2>${wr.map(q=>`<details class='rv'><summary>${num(q.q)}</summary><p><b>الصحيح:</b> ${num(q.o[q.a])}</p><p class=mut>${num(q.e)}</p></details>`).join('')}<button class='cta' onclick='go(E.list.filter((q,i)=>E.ans[i]!==q.a))'>تدرّب على أخطائي</button>`:`<p class=done>🎉 ما أخطأت في أي سؤال!</p>`}<button class='ghost' onclick='E.res=false;Ex()'>اختبار جديد</button>`}
 function Sk(){const subs=Object.entries(SB).filter(([id])=>QS().some(q=>q.s===id));const st=k=>ST.sk[ST.g+k];const pc=k=>{const r=st(k);return r&&r.t?Math.round(r.c/r.t*100):null};const all=[...new Set(QS().map(q=>q.k))].map(k=>({k,p:pc(k)})).filter(x=>x.p!==null).sort((a,b)=>a.p-b.p);const w=all[0];$('#app').innerHTML=`<h1 class='h1'>خريطة مهاراتي</h1>${w?`<section class='focus3'><div><b>تحتاج تدريبًا أكثر في «${w.k}»</b></div><button class='cta' onclick='dom("${w.k}")'>تدرّب الآن</button></section>`:`<p class=mut>أجب عن بعض الأسئلة لتظهر مهاراتك هنا.</p>`}${subs.map(([id,[n,i]])=>`<h2 class='sec'>${i} ${n}</h2>${[...new Set(QS().filter(q=>q.s===id).map(q=>q.k))].map(k=>{const p=pc(k);return `<button class='mk2' onclick='dom("${k}")'><span>${k}</span><div class='pb'><i class=${p>=70?'g':p>=40?'o':'r'} style='width:${p||0}%'></i></div><b>${p===null?'—':AR(p)+'٪'}</b></button>`}).join('')}`).join('')}`}
-function Tp(){const T=[['قبل الاختبار',['نم جيدًا وتناول فطورك.','جهّز أدواتك من الليلة السابقة.']],['أثناء الاختبار',['اقرأ السؤال كاملًا قبل الخيارات.','استبعد الخيارات الخاطئة أولًا.','في أسئلة النص ارجع للنص ولا تعتمد على الذاكرة.','لا تقف طويلًا عند سؤال صعب، أجّله وارجع له.']],['بعد الاختبار',['راجع أخطاءك واضغط «تدرّب على أخطائي».','افتح «مهاراتي» وركّز على المهارة الأضعف.']]];$('#app').innerHTML=`<h1 class='h1'>نصائح الحل الذكي</h1>${T.map(([h,l])=>`<section class='tg'><h2>${h}</h2><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></section>`).join('')}`}
+function Tp(){
+const T=[
+['🗓️ خطة المذاكرة',['٢٠ دقيقة كل يوم أفضل من ساعتين في يوم واحد.','ابدأ بالمادة الأصعب عليك وأنت نشيط.','بعد كل تدريب اقرأ شرح الأسئلة التي أخطأت فيها، فالخطأ فرصة للتعلّم.','اجعل لنفسك هدفًا يوميًا وحافظ على أيام التزامك 🔥.']],
+['🧠 طريقة الحل في أربع خطوات',['اقرأ السؤال مرتين وانتبه للكلمة المهمة فيه.','لاحظ الكلمات التي تقلب المعنى مثل: ليس، لا، فقط، أيّها لا.','استبعد أبعد خيارين عن المعنى أولًا.','اختر الأقرب، وتأكد منه قبل أن تنتقل للسؤال التالي.']],
+['📖 القراءة',['ابدأ بقراءة الأسئلة ثم النص، لتعرف عمّا تبحث.','الكلمة الصعبة؟ اقرأ الجملة قبلها وبعدها فالسياق يشرح معناها.','الفكرة الرئيسة غالبًا في بداية النص أو نهايته.','في المرادف والضد اختر كلمة من نوع الكلمة نفسه، اسمًا كانت أو فعلًا.']],
+['🔢 الرياضيات',['اكتب المعطيات والمطلوب قبل أن تبدأ الحل.','قدّر الناتج تقريبًا أولًا، فيساعدك على استبعاد الخيارات البعيدة.','ارسم المسألة إذا كانت عن مساحة أو محيط.','اختم بفحص سريع: هل الناتج منطقي؟ وهل الوحدة صحيحة؟']],
+['🔬 العلوم',['اربط المفهوم بشيء تراه في حياتك فتتذكره أسهل.','تعلّم المصطلحات الجديدة وجملة تشرح كل واحد منها.','الجداول والرسوم في السؤال تحمل الإجابة، تأمّلها قبل الخيارات.','انتبه لأسئلة الاستثناء مثل: أيّها ليس ...']],
+['🌟 يوم الاختبار',['تنفّس بعمق ثلاث مرات قبل أن تبدأ لتهدأ.','ابدأ بالأسئلة السهلة لتكسب الثقة والوقت.','خصّص دقيقة تقريبًا لكل سؤال، وإن تأخرت فعلّم السؤال وكمّل.','لا تترك سؤالًا فارغًا، فإن لم تعرف فاستبعد ثم اختر.','أنهِ قبل الوقت بعشر دقائق لتراجع إجاباتك.']]
+];
+$('#app').innerHTML=`<h1 class='h1'>نصائح الحل الذكي</h1><p class='mut' style='margin:0 0 12px'>نصائح بسيطة تساعدك تحل أسرع وتخطئ أقل.</p>${T.map(([h,l])=>`<section class='tg'><h2>${h}</h2><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></section>`).join('')}`}
 function mixQ(n){const g=['r','m','s'].map(s=>sh(QS().filter(q=>q.s===s))).filter(a=>a.length);const out=[];let i=0;while(out.length<n&&g.some(a=>a.length)){const a=g[i%g.length];if(a.length)out.push(a.shift());i++}return out}
 function startE(){E.list=mixQ(96);E.ans=[];E.i=0;E.on=true;E.res=false;E.end=Date.now()+6000000;clearInterval(E.t);E.t=setInterval(tick,1000);Ex()}
 let HQ={q:null,pick:null};

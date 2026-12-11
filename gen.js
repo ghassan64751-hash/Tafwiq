@@ -2,7 +2,7 @@
    يضيف أسئلة جديدة بأرقام وكلمات مختلفة في كل مرة، ونماذج اختبار ثابتة (١–٨) */
 (function(){
 'use strict';
-var GR=['3','6','9'];
+var GR=['6'];
 
 /* ---------- عشوائي بالبذرة ---------- */
 function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -425,6 +425,8 @@ if(typeof module!=='undefined')module.exports=TWGEN;
 
 /* ---------- ربط الواجهة ---------- */
 if(typeof window==='undefined'||typeof ALL==='undefined'||typeof E==='undefined')return;
+for(var gi=ALL.length-1;gi>=0;gi--)if(ALL[gi].g!=='6')ALL.splice(gi,1);
+if(ST.g!=='6'){ST.g='6'}
 var ARn=function(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})};
 function wrapG(name,fn){var f=window[name];if(typeof f!=='function')return;window[name]=function(){var r=f.apply(this,arguments);try{fn.apply(this,arguments)}catch(e){}return r}}
 wrapG('go',function(){setTimeout(refresh,0)});
